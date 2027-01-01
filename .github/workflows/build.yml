@@ -134,6 +134,15 @@ jobs:
 
       - name: Initialize Config Fragment
         uses: ./.github/actions/initialize-config-fragment
+
+      # Dropped upstream (e5a085d); kept in this fork so /proc/config.gz does not
+      # list the KernelSU/SUSFS options.
+      - name: Spoof /proc/config.gz With Stock Config
+        uses: ./.github/actions/stock-config
+        with:
+          version: ${{ inputs.version }}
+          page_size: ${{ inputs.page_size }}
+
       - name: Set Build Timestamp
         uses: ./.github/actions/set-build-timestamp-from-kernel-commit
         with:

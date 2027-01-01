@@ -154,25 +154,15 @@ runs:
         python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
           "${{ github.workspace }}/.github/actions/btf/btf.fragment" \
           --dest wild_defconfig.fragment --label btf
-    - name: Apply FUSE-BPF backport (android12-5.10)
-      if: inputs.version == 'android12-5.10'
-      shell: bash
-      working-directory: ${{ github.workspace }}/kernel/common
-      run: |
-        set -euo pipefail
-        patch -p1 -N < ${{ github.action_path }}/patches/fuse-bpf-5.10/0001-fuse-bpf-backport-5.10.276.patch
-
     - name: Enable FUSE-BPF Kernel Config
-      # CONFIG_FUSE_BPF arrived after 5.10 - android12-5.10's fs/fuse/Kconfig has no
-      # such symbol, so requesting it fails the fragment check with
-      #   CONFIG_FUSE_BPF: actual '', expected 'CONFIG_FUSE_BPF=y'
-      # Only ask for it where the tree declares it.
+      # FUSE-BPF 5.10 backport lives on test/fuse-bpf-5.10-backport for now.
+      # Trees without the symbol skip quietly (no annotation/notification spam).
       shell: bash
       working-directory: ${{ github.workspace }}/kernel/common
       run: |
         set -euo pipefail
         if ! grep -qs '^config FUSE_BPF' fs/fuse/Kconfig; then
-          echo "::warning title=fuse-bpf::CONFIG_FUSE_BPF is not declared in this tree - skipped"
+          echo "CONFIG_FUSE_BPF is not declared in this tree - skipped"
           exit 0
         fi
         printf 'CONFIG_FUSE_BPF=y\n' \
